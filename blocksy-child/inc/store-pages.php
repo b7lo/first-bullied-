@@ -58,18 +58,12 @@ function wajhat_send_contact() {
 		wajhat_contact_redirect( $page_id, 'invalid' );
 	}
 
-	$address = (string) ( $_SERVER['REMOTE_ADDR'] ?? '' );
-	$rate_key = 'wajhat_contact_' . substr( wp_hash( $address ), 0, 32 );
-	if ( get_transient( $rate_key ) ) {
+	if ( ! wajhat_rate_limit_allow( 'contact', wajhat_rate_limit_ip(), 5, 10 * MINUTE_IN_SECONDS ) ) {
 		wajhat_contact_redirect( $page_id, 'wait' );
 	}
-	set_transient( $rate_key, 1, 30 );
 	$to = wajhat_support_email() ?: get_option( 'admin_email' );
 	$message = "الاسم: " . $fields['name'] . "\nالبريد: " . $email . "\nالجوال: " . $fields['phone'] . "\n\n" . $fields['message'];
 	$sent = wp_mail( $to, 'رسالة من واجهة المناسبات - ' . $topics[ $fields['topic'] ], $message, [ 'Reply-To: ' . $email ] );
-	if ( ! $sent ) {
-		delete_transient( $rate_key );
-	}
 	wajhat_contact_redirect( $page_id, $sent ? 'sent' : 'error' );
 }
 

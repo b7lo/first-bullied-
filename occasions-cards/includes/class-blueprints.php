@@ -24,7 +24,7 @@ final class Blueprints {
 		foreach ( self::presets() as $id => $preset ) {
 			$list[ $id ] = $preset[0];
 		}
-		foreach ( get_posts( [ 'post_type' => self::TYPE, 'post_status' => 'private', 'numberposts' => -1 ] ) as $post ) {
+		foreach ( get_posts( [ 'post_type' => self::TYPE, 'post_status' => 'private', 'numberposts' => 200, 'no_found_rows' => true, 'update_post_meta_cache' => false, 'update_post_term_cache' => false ] ) as $post ) {
 			$list[ 'studio-' . $post->ID ] = $post->post_title . ' · #' . $post->ID;
 		}
 		return $list;

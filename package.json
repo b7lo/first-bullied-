@@ -1,0 +1,14 @@
+{
+  "name": "first-bullied",
+  "private": true,
+  "description": "Wajhat occasions store: Blocksy child theme and occasions-cards plugin",
+  "scripts": {
+    "build:theme": "node tests/build-theme.cjs",
+    "check:bundles": "node tests/check-bundles.cjs",
+    "lint:js": "node tests/lint-js.cjs",
+    "check": "npm run lint:js && npm run check:bundles"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

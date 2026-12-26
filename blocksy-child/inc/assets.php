@@ -12,7 +12,12 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 
 	if ( class_exists( 'WooCommerce' ) ) {
-		$styles[] = 'catalog';
+		// catalog.css styles product cards, the preview lightbox, the catalog and the favorites page.
+		// The home page shows product cards, and product search uses the catalog archive template.
+		$product_search = is_search() && in_array( 'product', (array) get_query_var( 'post_type' ), true );
+		if ( is_front_page() || is_shop() || is_product_taxonomy() || $product_search || wajhat_is_favorites() ) {
+			$styles[] = 'catalog';
+		}
 		if ( is_shop() || is_product_taxonomy() ) {
 			$script = '/assets/js/catalog.js';
 			wp_enqueue_script( 'wajhat-catalog', get_stylesheet_directory_uri() . $script, [], (string) filemtime( get_stylesheet_directory() . $script ), true );

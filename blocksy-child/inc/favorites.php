@@ -19,6 +19,21 @@ add_action( 'template_redirect', function () {
 	exit;
 }, 0 );
 
+/**
+ * Rebuild the response in the order the visitor asked for.
+ */
+function wajhat_favorites_payload( $ids, $cards ) {
+	$html = '';
+	$shown = [];
+	foreach ( $ids as $id ) {
+		if ( ! empty( $cards[ $id ] ) ) {
+			$html .= $cards[ $id ];
+			$shown[] = $id;
+		}
+	}
+	return [ 'html' => $html, 'ids' => $shown ];
+}
+
 add_action( 'rest_api_init', function () {
 	if ( ! class_exists( 'WooCommerce' ) ) {
 		return;
@@ -27,11 +42,21 @@ add_action( 'rest_api_init', function () {
 		'methods'             => WP_REST_Server::READABLE,
 		'permission_callback' => '__return_true',
 		'callback'            => static function ( WP_REST_Request $request ) {
+			if ( ! wajhat_rate_limit_allow( 'favorites', wajhat_rate_limit_ip(), 30, MINUTE_IN_SECONDS ) ) {
+				return new WP_Error( 'wajhat_rate_limited', 'طلبات كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مرة ثانية.', [ 'status' => 429 ] );
+			}
 			$list = $request->get_param( 'ids' );
 			if ( ! is_string( $list ) || ! preg_match( '/\A[1-9][0-9]{0,14}(?:,[1-9][0-9]{0,14}){0,59}\z/', $list ) ) {
 				return new WP_Error( 'invalid_ids', 'قائمة التصاميم غير صالحة.', [ 'status' => 400 ] );
 			}
-			$ids = array_values( array_unique( array_map( 'absint', explode( ',', $list ) ) ) );
+			$ids = array_slice( array_values( array_unique( array_map( 'absint', explode( ',', $list ) ) ) ), 0, 60 );
+			$sorted = $ids;
+			sort( $sorted, SORT_NUMERIC );
+			$cache_key = 'wajhat_favorites_' . wajhat_store_cache_generation() . '_' . md5( implode( ',', $sorted ) );
+			$cached = get_transient( $cache_key );
+			if ( is_array( $cached ) && isset( $cached['cards'] ) && is_array( $cached['cards'] ) ) {
+				return rest_ensure_response( wajhat_favorites_payload( $ids, $cached['cards'] ) );
+			}
 			$products = wc_get_products( [ 'include' => $ids, 'limit' => count( $ids ), 'status' => 'publish' ] );
 			$cards = [];
 			foreach ( $products as $product ) {
@@ -44,15 +69,8 @@ add_action( 'rest_api_init', function () {
 				get_template_part( 'template-parts/catalog/product-card', null, [ 'product' => $product ] );
 				$cards[ $product->get_id() ] = ob_get_clean();
 			}
-			$html = '';
-			$shown = [];
-			foreach ( $ids as $id ) {
-				if ( ! empty( $cards[ $id ] ) ) {
-					$html .= $cards[ $id ];
-					$shown[] = $id;
-				}
-			}
-			return rest_ensure_response( [ 'html' => $html, 'ids' => $shown ] );
+			set_transient( $cache_key, [ 'cards' => $cards ], 5 * MINUTE_IN_SECONDS );
+			return rest_ensure_response( wajhat_favorites_payload( $ids, $cards ) );
 		},
 	] );
 } );

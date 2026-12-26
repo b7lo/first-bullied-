@@ -28,7 +28,7 @@ foreach ( $tones as $index => $papers ) {
 			<span class="wj-envelope" aria-hidden="true"></span>
 			<span class="wj-print">
 				<?php if ( $design->get_image_id() ) : ?>
-					<?php echo wp_kses_post( $design->get_image( 'woocommerce_single', [ 'decoding' => 'async', 'sizes' => '(max-width: 767px) 48vw, 350px' ] ) ); ?>
+					<?php echo wp_kses_post( $design->get_image( 'medium_large', [ 'decoding' => 'async', 'sizes' => '(max-width: 767px) 48vw, 350px' ] ) ); ?>
 				<?php else : ?>
 					<span class="wj-letter"><?php echo esc_html( $design->get_name() ); ?></span>
 				<?php endif; ?>

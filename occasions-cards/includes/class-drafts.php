@@ -9,27 +9,37 @@ final class Drafts {
 		return $wpdb->prefix . 'wajhat_drafts';
 	}
 
-	public static function register() {
-		if ( ! get_option( 'wajhat_drafts_v1' ) ) {
-			global $wpdb;
-			$table = self::table();
-			$charset = $wpdb->get_charset_collate();
-			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-			dbDelta( "CREATE TABLE $table (
-				id char(36) NOT NULL,
-				owner_id bigint(20) unsigned NOT NULL,
-				product_id bigint(20) unsigned NOT NULL,
-				title varchar(80) NOT NULL,
-				payload longtext NOT NULL,
-				revision int unsigned NOT NULL,
-				updated datetime NOT NULL,
-				PRIMARY KEY  (id),
-				KEY owner_id (owner_id)
-			) $charset;" );
-			if ( $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
-				update_option( 'wajhat_drafts_v1', 1 );
-			}
+	private const SCHEMA_VERSION = 2;
+	private const OPTION = 'wajhat_drafts_v1';
+	private const LIMIT = 30;
+
+	public static function install() {
+		global $wpdb;
+		$table = self::table();
+		$charset = $wpdb->get_charset_collate();
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		dbDelta( "CREATE TABLE $table (
+			id char(36) NOT NULL,
+			owner_id bigint(20) unsigned NOT NULL,
+			product_id bigint(20) unsigned NOT NULL,
+			title varchar(80) NOT NULL,
+			payload longtext NOT NULL,
+			revision int unsigned NOT NULL,
+			updated datetime NOT NULL,
+			PRIMARY KEY  (id),
+			KEY owner_id (owner_id),
+			KEY owner_updated (owner_id, updated)
+		) $charset;" );
+		if ( $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) ) {
+			update_option( self::OPTION, self::SCHEMA_VERSION );
 		}
+	}
+
+	public static function ready() {
+		return (int) get_option( self::OPTION ) >= self::SCHEMA_VERSION;
+	}
+
+	public static function register() {
 		add_action( 'wp_ajax_wj_save_draft', [ self::class, 'save' ] );
 		add_action( 'admin_post_wj_delete_draft', [ self::class, 'delete' ] );
 		add_action( 'delete_user', [ self::class, 'erase' ] );
@@ -86,6 +96,9 @@ final class Drafts {
 		global $wpdb;
 		check_ajax_referer( 'wj_save_draft', 'nonce' );
 		$owner = get_current_user_id();
+		if ( $owner && ! wajhat_rate_limit_allow( 'save_draft', 'user-' . $owner, 20, MINUTE_IN_SECONDS ) ) {
+			wp_send_json_error( 'محاولات حفظ كثيرة خلال دقيقة. انتظر قليلًا ثم حاول مرة ثانية.', 429 );
+		}
 		$data = wp_unslash( $_POST );
 		$product = wc_get_product( absint( $data['product'] ?? 0 ) );
 		if ( ! $owner || ! Design::matches( $product ) || 'publish' !== $product->get_status() || post_password_required( $product->get_id() ) ) {
@@ -105,12 +118,23 @@ final class Drafts {
 			'payload' => wp_json_encode( $fields, JSON_UNESCAPED_UNICODE ),
 		];
 		if ( '' === $id ) {
-			if ( (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE owner_id=%d", $owner ) ) >= 30 ) {
+			// A per-owner named lock makes the count and the insert one step, so concurrent saves cannot pass the limit.
+			$lock = substr( $wpdb->prefix . 'wajhat_drafts_' . $owner, -64 );
+			if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, %d)', $lock, 5 ) ) ) {
+				wp_send_json_error( 'يجري حفظ مسودة أخرى الآن. أعد المحاولة بعد لحظات.', 409 );
+			}
+			// wp_send_json_error() exits, and exit skips finally blocks, so the lock is released before any response is sent.
+			$full = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $table WHERE owner_id=%d", $owner ) ) >= self::LIMIT;
+			$result = false;
+			if ( ! $full ) {
+				$id = wp_generate_uuid4();
+				$rev = 1;
+				$result = $wpdb->insert( $table, $row + [ 'id' => $id, 'owner_id' => $owner, 'product_id' => $product->get_id(), 'revision' => $rev ] );
+			}
+			$wpdb->query( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+			if ( $full ) {
 				wp_send_json_error( 'لديك ٣٠ مسودة. احذف مسودة قديمة لإضافة أخرى.', 400 );
 			}
-			$id = wp_generate_uuid4();
-			$rev = 1;
-			$result = $wpdb->insert( $table, $row + [ 'id' => $id, 'owner_id' => $owner, 'product_id' => $product->get_id(), 'revision' => $rev ] );
 		} else {
 			$previous = absint( $data['revision'] ?? 0 );
 			if ( ! is_string( $id ) || ! wp_is_uuid( $id, 4 ) || ! $previous ) wp_send_json_error( 'مسودة غير متاحة.', 400 );

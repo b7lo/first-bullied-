@@ -34,9 +34,6 @@ final class Card_Revisions {
 	}
 
 	public static function register() {
-		if ( ! self::ready() ) {
-			self::install();
-		}
 		add_action( 'woocommerce_delete_order_item', [ self::class, 'remove_item' ] );
 		add_action( 'woocommerce_delete_order', [ self::class, 'remove_order' ] );
 		add_action( 'woocommerce_privacy_remove_order_personal_data', [ self::class, 'erase_order' ] );

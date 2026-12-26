@@ -104,7 +104,19 @@ add_action( 'rest_api_init', static function () {
 	register_rest_route( 'wajhat-store/v1', '/suggestions', [
 		'methods' => WP_REST_Server::READABLE,
 		'permission_callback' => '__return_true',
-		'callback' => static function () {
+		'callback' => static function ( WP_REST_Request $request ) {
+			if ( ! wajhat_rate_limit_allow( 'suggestions', wajhat_rate_limit_ip(), 30, MINUTE_IN_SECONDS ) ) {
+				return new WP_Error( 'wajhat_rate_limited', 'طلبات كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مرة ثانية.', [ 'status' => 429 ] );
+			}
+			// The endpoint takes no filters today; the key still includes the query so future parameters stay separate.
+			$params = $request->get_query_params();
+			unset( $params['_locale'] );
+			ksort( $params );
+			$cache_key = 'wajhat_suggestions_' . wajhat_store_cache_generation() . '_' . md5( wp_json_encode( $params ) );
+			$cached = get_transient( $cache_key );
+			if ( is_array( $cached ) ) {
+				return rest_ensure_response( $cached );
+			}
 			$results = [];
 			foreach ( wc_get_products( [ 'limit' => 60, 'status' => 'publish', 'visibility' => 'visible', 'orderby' => 'date' ] ) as $item ) {
 				if ( 'visible' !== $item->get_catalog_visibility() || ! $item->is_visible() || '' !== get_post_field( 'post_password', $item->get_id() ) ) continue;
@@ -114,6 +126,7 @@ add_action( 'rest_api_init', static function () {
 					'image' => wp_get_attachment_image_url( $item->get_image_id(), 'thumbnail' ),
 				];
 			}
+			set_transient( $cache_key, $results, 5 * MINUTE_IN_SECONDS );
 			return rest_ensure_response( $results );
 		},
 	] );
