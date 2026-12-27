@@ -2,7 +2,7 @@
 	const container = document.querySelector('[data-shared-invitation]');
 	if (!container) return;
 	const fields = JSON.parse(container.dataset.sharedInvitation);
-	window.wajhatRenderWeddingNoorV2(fields).then((canvas) => {
+	((window.WajhatCards && window.WajhatCards.renderV2) || window.wajhatRenderWeddingNoorV2)(fields).then((canvas) => {
 		canvas.setAttribute('aria-hidden', 'true');
 		container.prepend(canvas);
 		container.classList.add('wajhat-shared-card--rendered');

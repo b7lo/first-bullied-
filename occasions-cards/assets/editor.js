@@ -12,7 +12,7 @@
 		);
 		const defaults = gather();
 		const blueprint = JSON.parse(studio.dataset.blueprint || '{}');
-		const draft = window.wajhatStudioDraft;
+		const draft = ((window.WajhatCards && window.WajhatCards.studioDraft) || window.wajhatStudioDraft);
 		const owner = studio.querySelector('.wj-cloud').dataset.user;
 		const key = studio.dataset.draft + (owner === '0' ? '' : '-account-' + owner);
 		const stage = studio.querySelector('[data-studio-canvas]');
@@ -94,7 +94,7 @@
 			frame = requestAnimationFrame(async () => {
 				const values = gather();
 				try {
-					const artwork = await window.wajhatRenderCard({ ...values, _template: blueprint }, { preview: true });
+					const artwork = await ((window.WajhatCards && window.WajhatCards.render) || window.wajhatRenderCard)({ ...values, _template: blueprint }, { preview: true });
 					if (generation !== revision) return;
 					stage.getContext('2d').drawImage(artwork, 0, 0);
 					thumbnail.getContext('2d').drawImage(artwork, 0, 0, thumbnail.width, thumbnail.height);
@@ -150,7 +150,7 @@
 			magnify(false);
 			if (!dialog.open) dialog.showModal();
 			try {
-				const artwork = await window.wajhatRenderCard({ ...values, _template: blueprint }, { preview: true, fullSize: true });
+				const artwork = await ((window.WajhatCards && window.WajhatCards.render) || window.wajhatRenderCard)({ ...values, _template: blueprint }, { preview: true, fullSize: true });
 				if (!dialog.open || current !== reviewRequest) return;
 				review.getContext('2d').drawImage(artwork, 0, 0);
 				review.setAttribute('aria-label', artworkLabel(values));
@@ -163,10 +163,10 @@
 			}
 		}
 
-		const direct = window.wjDirect(studio, record);
-		const layout = window.wajhatLayout(studio, record, openTab, direct);
-		const layers = window.wajhatLayers(studio, record, layout.openTool, direct);
-		const cloud = window.wjAccountDraft(studio, gather, layers);
+		const direct = ((window.WajhatCards && window.WajhatCards.direct) || window.wjDirect)(studio, record);
+		const layout = ((window.WajhatCards && window.WajhatCards.layout) || window.wajhatLayout)(studio, record, openTab, direct);
+		const layers = ((window.WajhatCards && window.WajhatCards.layers) || window.wajhatLayers)(studio, record, layout.openTool, direct);
+		const cloud = ((window.WajhatCards && window.WajhatCards.accountDraft) || window.wjAccountDraft)(studio, gather, layers);
 		let saved = cloud.initial || draft.load(key);
 		if (!cloud.initial && owner !== '0') {
 			try {

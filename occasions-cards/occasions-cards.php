@@ -20,6 +20,7 @@ if ( ( isset( $_GET['wajhat_invite'] ) || isset( $_GET['wj_draft'] ) || isset( $
 }
 
 require_once __DIR__ . '/includes/rate-limit.php';
+require_once __DIR__ . '/includes/public-api.php';
 require_once __DIR__ . '/includes/class-card-revisions.php';
 require_once __DIR__ . '/includes/class-plugin.php';
 require_once __DIR__ . '/includes/class-drafts.php';

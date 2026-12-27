@@ -1,18 +1,10 @@
 <?php
 /**
- * Load the shared rate limiter from the occasions-cards plugin when it is active,
- * otherwise fall back to the identical copy bundled below so the theme keeps working alone.
+ * Rate limiter for the child theme. The occasions-cards plugin defines the same functions first when active;
+ * these copies are declared only when missing, so either side can be inactive.
  */
 
 defined( 'ABSPATH' ) || exit;
-
-if ( ! function_exists( 'wajhat_rate_limit_allow' ) && defined( 'WAJHAT_CARDS_FILE' ) ) {
-	$wajhat_rate_limit_file = dirname( WAJHAT_CARDS_FILE ) . '/includes/rate-limit.php';
-	if ( is_readable( $wajhat_rate_limit_file ) ) {
-		require_once $wajhat_rate_limit_file;
-	}
-	unset( $wajhat_rate_limit_file );
-}
 
 if ( ! function_exists( 'wajhat_rate_limit_allow' ) ) {
 	function wajhat_rate_limit_allow( $bucket, $identity, $limit, $window ) {

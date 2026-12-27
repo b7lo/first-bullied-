@@ -1,4 +1,5 @@
 (() => {
+	const cards = window.WajhatCards = window.WajhatCards || {};
 	const width = 1200;
 	const height = 1680;
 	const palettes = {
@@ -154,7 +155,7 @@
 		await requestedFonts.get(fontKey);
 	}
 
-	const ornamentPaths = window.wajhatOrnaments = Object.freeze({
+	const ornamentPaths = cards.ornaments = window.wajhatOrnaments = Object.freeze({
  "lotus": [
   "لوتس",
   "M0 31Q-35 4 0-40Q35 4 0 31ZM0 31Q-37 28-39-17Q-21-11-15 0M0 31Q37 28 39-17Q21-11 15 0M-42 7Q-43 38 0 34Q43 38 42 7"
@@ -374,7 +375,7 @@
 		ctx.restore();
 	}
 
-	window.wajhatRenderCard = window.wajhatRenderWeddingNoorV2 = async (fields, { preview = false, fullSize = false, miniature = false } = {}) => {
+	cards.render = cards.renderV2 = window.wajhatRenderCard = window.wajhatRenderWeddingNoorV2 = async (fields, { preview = false, fullSize = false, miniature = false } = {}) => {
 		const palette = palettes[fields.palette] || palettes.ivory;
 		const tint = fields.tint === '1' && ({
 			ivory:'#fff3df', rose:'#f7cdd6', olive:'#ccdabc', pearl:'#f9fbff', sand:'#eac99e'

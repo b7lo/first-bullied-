@@ -1,4 +1,4 @@
-window.wajhatLayers = (studio, record, openTool, direct) => {
+(window.WajhatCards = window.WajhatCards || {}).layers = window.wajhatLayers = (studio, record, openTool, direct) => {
 	const find = selector => studio.querySelector(selector);
 	const art = find('.wajhat-studio__art');
 	const stack = find('[data-stack]');
@@ -15,7 +15,7 @@ window.wajhatLayers = (studio, record, openTool, direct) => {
 	const colours = { wine:'#792544', green:'#344d36', black:'#191719', gold:'#ae8246', white:'#ffffff' };
 	const labels = { caption:'نص حر', photo: 'الصورة', bloom: 'زهرة', heart: 'قلب', spark: 'نجمة', leaf: 'غصن' };
 	const tiles = find('.wj-add');
-	for (const [kind, [label, path]] of Object.entries(window.wajhatOrnaments || {})) {
+	for (const [kind, [label, path]] of Object.entries((window.WajhatCards && window.WajhatCards.ornaments) || window.wajhatOrnaments || {})) {
 		labels[kind] = label;
 		const tile = document.createElement('button');
 		tile.type = 'button';

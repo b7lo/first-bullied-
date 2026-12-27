@@ -38,20 +38,5 @@ function wajhat_home_occasions() {
 }
 
 function wajhat_demo_product() {
-	if ( ! class_exists( 'Wajhat\Cards\Design' ) ) {
-		return null;
-	}
-	$ids = get_posts( [
-		'post_type' => 'product', 'post_status' => 'publish', 'fields' => 'ids',
-		'meta_key' => \Wajhat\Cards\Design::PRODUCT_META,
-		'meta_value' => \Wajhat\Cards\Design::ID,
-		'posts_per_page' => 10, 'has_password' => false,
-	] );
-	foreach ( $ids as $id ) {
-		$item = wc_get_product( $id );
-		if ( \Wajhat\Cards\Design::matches( $item ) && $item->is_visible() && $item->is_purchasable() && $item->is_in_stock() ) {
-			return $item;
-		}
-	}
-	return null;
+	return wajhat_cards_demo_product();
 }

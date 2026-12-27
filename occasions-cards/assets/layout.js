@@ -1,4 +1,4 @@
-window.wajhatLayout = (studio, record, openTab, direct) => {
+(window.WajhatCards = window.WajhatCards || {}).layout = window.wajhatLayout = (studio, record, openTab, direct) => {
 	const find = selector => studio.querySelector(selector);
 	const input = find('[data-card-layout]');
 	const tools = find('[data-layout-tools]');

@@ -1,5 +1,5 @@
 // Move the existing controls. There is only one form, history and preview.
-window.wjDesk = (studio, panel) => {
+(window.WajhatCards = window.WajhatCards || {}).desk = window.wjDesk = (studio, panel) => {
 	const find = selector => studio.querySelector(selector);
 	const area = find('.wajhat-studio__layout');
 	const quick = find('.wajhat-studio__tabs');

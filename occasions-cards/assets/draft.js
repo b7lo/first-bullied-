@@ -1,7 +1,7 @@
 (() => {
 	const stateKey = (design) => 'wajhat-card:' + design + '-2';
 	const legacyKey = (design) => 'wajhat-card:' + design + '-1';
-	window.wajhatStudioDraft = {
+	(window.WajhatCards = window.WajhatCards || {}).studioDraft = window.wajhatStudioDraft = {
 		load(design) {
 			try {
 				const value = localStorage.getItem(stateKey(design)) ?? localStorage.getItem(legacyKey(design));

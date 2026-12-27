@@ -19,7 +19,7 @@
 				const input = item.querySelector('input');
 				const canvas = item.querySelector('canvas');
 				try {
-					const art = await window.wajhatRenderCard({
+					const art = await ((window.WajhatCards && window.WajhatCards.render) || window.wajhatRenderCard)({
 						...sample(item), paper:input.value, fit:'balanced', date:'2027-03-12', venue:'الرياض'
 					}, {preview:true});
 					canvas.getContext('2d').drawImage(art, 0, 0, canvas.width, canvas.height);

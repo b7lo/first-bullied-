@@ -24,6 +24,7 @@ npm run build:theme    # يعيد توليد ملفات القالب المجم�
 npm run check:bundles  # يتحقق أن الملفات المجمّعة المحفوظة في المستودع تطابق ناتج البناء، ويفشل عند وجود اختلاف
 npm run lint:js        # يفحص صياغة ملفات JS وCJS عبر node --check، باستثناء مكتبات vendor
 npm run check          # يشغّل lint:js ثم check:bundles
+npm run build:plugin   # يجمع سكربتات الإضافة من أجزائها في occasions-cards/src
 ```
 
 ملفات القالب المجمّعة هي `blocksy-child/assets/css/shell.css` و`blocksy-child/assets/css/identity.css` و`blocksy-child/assets/js/navigation.js`. عدّل ملفات المصدر ثم شغّل `npm run build:theme` قبل الالتزام. يولّد البناء أيضًا رسوم الأظرف `envelope-0.svg` حتى `envelope-4.svg`.
@@ -129,3 +130,9 @@ npm run check          # يشغّل lint:js ثم check:bundles
 - أنشئ صفحة «من نحن وتواصل معنا» واختر قالب «واجهة المناسبات - من نحن وتواصل معنا». أضف نص المتجر في محرر الصفحة. اضبط بريد خدمة العملاء ورقم واتساب من «المظهر ← تخصيص ← تواصل واجهة المناسبات». يستقبل بريد إدارة الموقع رسائل النموذج إذا لم تضبط بريد دعم. اختبر إعداد WP Mail SMTP على الاستضافة قبل الاعتماد على النموذج.
 - أنشئ صفحة «سياسة الخصوصية والشروط» واختر قالب «واجهة المناسبات - الخصوصية والشروط». اكتب السياسة والشروط المعتمدة من صاحب المتجر في محرر الصفحة. يولّد القالب فهرسًا من عناوين المستوى الثاني. اختر الصفحة الرسمية من «الإعدادات ← الخصوصية».
 - أضف الصفحتين لقائمة التذييل المخصصة إذا كنت تستخدمها. التذييل الافتراضي يعرض رابط التواصل عند نشر الصفحة، ورابط الخصوصية عند اختيارها في إعدادات ووردبريس.
+
+أجزاء سكربتات الإضافة الكبيرة موجودة في `occasions-cards/src/render-v2/` و`occasions-cards/src/editor/` و`occasions-cards/src/layers/`. عدّل الجزء ثم شغّل `npm run build:plugin`. يتحقق `npm run check:bundles` من ملفات القالب والإضافة معًا.
+
+تتواصل وحدات الإضافة عبر الكائن `window.WajhatCards`، وتبقى الأسماء القديمة مثل `window.wajhatRenderCard` متاحة للتوافق.
+
+يتعامل القالب مع الإضافة فقط عبر `blocksy-child/inc/plugin-bridge.php` والفلاتر `wajhat_cards_product_is_customizable` و`wajhat_cards_product_paper` و`wajhat_cards_demo_product` المعرّفة في `occasions-cards/includes/public-api.php`. إذا كانت الإضافة غير مفعّلة يعيد الجسر قيمًا افتراضية آمنة.

@@ -29,7 +29,7 @@
 		form.elements.layout.value = JSON.stringify(layout);
 		const fields = Object.fromEntries(new FormData(form));
 		try {
-			const art = await window.wajhatRenderCard({
+			const art = await ((window.WajhatCards && window.WajhatCards.render) || window.wajhatRenderCard)({
 				...fields, date: '2027-01-01', venue: 'الرياض', _template: { background, motif: fields.motif }
 			}, { preview: true });
 			if (current !== request) return;

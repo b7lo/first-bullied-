@@ -23,7 +23,7 @@
 					if (generation !== revision || panel.hidden) return;
 					try {
 						const variant = preview.dataset.tone ? { palette:preview.dataset.tone } : { frame:preview.dataset.frame };
-						const art = await window.wajhatRenderCard({ ...data, ...variant, _template: blueprint }, { preview:true, miniature:true });
+						const art = await ((window.WajhatCards && window.WajhatCards.render) || window.wajhatRenderCard)({ ...data, ...variant, _template: blueprint }, { preview:true, miniature:true });
 						if (generation !== revision) return;
 						preview.getContext('2d').drawImage(art, 0, 0, preview.width, preview.height);
 						preview.hidden = false;

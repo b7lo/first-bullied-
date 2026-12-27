@@ -54,7 +54,8 @@
 		});
 	}
 
-	window.wajhatRenderWeddingNoorV1 = async (fields) => {
+	const cards = window.WajhatCards = window.WajhatCards || {};
+	cards.renderV1 = window.wajhatRenderWeddingNoorV1 = async (fields) => {
 		const faces = await document.fonts.load('64px ' + family, 'دعوة زفاف');
 		if (faces.length === 0) {
 			throw new Error('The bundled card font could not be loaded.');

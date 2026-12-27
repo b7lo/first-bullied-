@@ -4,7 +4,9 @@
   "description": "Wajhat occasions store: Blocksy child theme and occasions-cards plugin",
   "scripts": {
     "build:theme": "node tests/build-theme.cjs",
-    "check:bundles": "node tests/check-bundles.cjs",
+    "build:plugin": "node tests/build-plugin.cjs",
+    "build": "npm run build:theme && npm run build:plugin",
+    "check:bundles": "node tests/check-bundles.cjs && node tests/build-plugin.cjs --check",
     "lint:js": "node tests/lint-js.cjs",
     "check": "npm run lint:js && npm run check:bundles"
   },

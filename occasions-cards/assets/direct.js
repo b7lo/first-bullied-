@@ -1,4 +1,4 @@
-window.wjDirect = (studio, record) => {
+(window.WajhatCards = window.WajhatCards || {}).direct = window.wjDirect = (studio, record) => {
 	const art = studio.querySelector('.wajhat-studio__art');
 	const find = selector => studio.querySelector(selector);
 	const clamp = (x,min,max) => Math.max(min,Math.min(max,x));

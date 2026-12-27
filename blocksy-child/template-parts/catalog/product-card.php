@@ -5,8 +5,8 @@ if ( ! $design instanceof WC_Product || ! $design->is_visible() ) {
 	return;
 }
 $link = $design->get_permalink();
-$customizable = class_exists( \Wajhat\Cards\Design::class ) && \Wajhat\Cards\Design::matches( $design );
-$paper = (string) $design->get_meta( '_wajhat_default_paper' );
+$customizable = wajhat_product_is_customizable( $design );
+$paper = wajhat_product_paper( $design );
 $tones = [
 	1 => [ 'laurel', 'olive', 'ivy', 'honor', 'oasis', 'feast', 'jasmine' ],
 	2 => [ 'diploma', 'lantern', 'lattice', 'vows', 'summit', 'dawn', 'stars' ],

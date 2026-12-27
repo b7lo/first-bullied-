@@ -1,4 +1,4 @@
-window.wjAccountDraft = (studio, gather, layers) => {
+(window.WajhatCards = window.WajhatCards || {}).accountDraft = window.wjAccountDraft = (studio, gather, layers) => {
 	const modal = studio.querySelector('.wj-cloud');
 	const find = s => modal.querySelector(s);
 	const launch = studio.querySelector('[data-cloud-open]');

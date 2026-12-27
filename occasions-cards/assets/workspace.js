@@ -15,7 +15,7 @@
 		const launch = find('[data-workspace]');
 		launch.hidden = false;
 		const progress = find('[data-progress]');
-		const desk = window.wjDesk(studio, panel);
+		const desk = ((window.WajhatCards && window.WajhatCards.desk) || window.wjDesk)(studio, panel);
 		function updateProgress() {
 			const missing = required.filter(field => !field.value.trim() || !field.validity.valid);
 			desk.progress(required.length - missing.length, required.length);
