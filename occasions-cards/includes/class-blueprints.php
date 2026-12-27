@@ -20,6 +20,10 @@ final class Blueprints {
 	}
 
 	public static function choices() {
+		static $cached = null;
+		if ( null !== $cached ) {
+			return $cached;
+		}
 		$list = [ Design::ID => 'زفاف نور' ];
 		foreach ( self::presets() as $id => $preset ) {
 			$list[ $id ] = $preset[0];
@@ -27,27 +31,32 @@ final class Blueprints {
 		foreach ( get_posts( [ 'post_type' => self::TYPE, 'post_status' => 'private', 'numberposts' => 200, 'no_found_rows' => true, 'update_post_meta_cache' => false, 'update_post_term_cache' => false ] ) as $post ) {
 			$list[ 'studio-' . $post->ID ] = $post->post_title . ' · #' . $post->ID;
 		}
-		return $list;
+		$cached = $list;
+		return $cached;
 	}
 
 	public static function find( $id ) {
+		static $cache = [];
 		if ( ! is_string( $id ) ) {
 			return null;
 		}
+		if ( array_key_exists( $id, $cache ) ) {
+			return $cache[ $id ];
+		}
 		if ( Design::ID === $id ) {
-			return [];
+			return $cache[ $id ] = [];
 		}
 		$base = self::presets()[ $id ] ?? null;
 		if ( $base ) {
-			return array_combine( [ 'name', 'title', 'names', 'message', 'motif', 'palette', 'font' ], $base ) + [ 'schema' => 1, 'background' => '', 'layout' => '' ];
+			return $cache[ $id ] = array_combine( [ 'name', 'title', 'names', 'message', 'motif', 'palette', 'font' ], $base ) + [ 'schema' => 1, 'background' => '', 'layout' => '' ];
 		}
 		if ( preg_match( '/^studio-([1-9][0-9]*)$/D', $id, $matches ) && self::TYPE === get_post_type( $matches[1] ) && 'private' === get_post_status( $matches[1] ) ) {
 			$config = get_post_meta( $matches[1], self::META, true );
 			if ( is_array( $config ) && 1 === ( $config['schema'] ?? null ) ) {
-				return $config;
+				return $cache[ $id ] = $config;
 			}
 		}
-		return null;
+		return $cache[ $id ] = null;
 	}
 
 	// Only server-created snapshots reach the renderer. Never read a template URL from customer fields.

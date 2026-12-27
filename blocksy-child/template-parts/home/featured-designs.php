@@ -24,7 +24,11 @@ $popular_ids = get_posts( [
 	'meta_type'      => 'NUMERIC',
 	'orderby'        => 'meta_value_num',
 	'order'          => 'DESC',
+	'no_found_rows'  => true,
 ] );
+if ( $popular_ids ) {
+	_prime_post_caches( $popular_ids, true, true );
+}
 $popular = array_slice( array_filter( array_map( 'wc_get_product', $popular_ids ), $visible ), 0, 6 );
 $heading = 'الأكثر طلبًا';
 if ( ! $popular ) {

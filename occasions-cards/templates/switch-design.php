@@ -2,15 +2,28 @@
 use Wajhat\Cards\Design;
 
 defined( 'ABSPATH' ) || exit;
-$alternatives = get_posts( [
-	'post_type'      => 'product',
-	'post_status'    => 'publish',
-	'has_password'   => false,
-	'posts_per_page' => 24,
-	'post__not_in'   => [ $product->get_id() ],
-	'meta_key'       => Design::PRODUCT_META,
-	'fields'         => 'ids',
-] );
+$switch_key = 'wajhat_cards_switch_' . \Wajhat\Cards\switch_cache_generation();
+$candidates = get_transient( $switch_key );
+if ( ! is_array( $candidates ) ) {
+	// One extra id so excluding the current product still leaves up to 24 alternatives.
+	$candidates = get_posts( [
+		'post_type'      => 'product',
+		'post_status'    => 'publish',
+		'has_password'   => false,
+		'posts_per_page' => 25,
+		'meta_key'       => Design::PRODUCT_META,
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+	] );
+	set_transient( $switch_key, $candidates, 10 * MINUTE_IN_SECONDS );
+}
+$current_id = $product->get_id();
+$alternatives = array_slice( array_values( array_filter( $candidates, static function ( $id ) use ( $current_id ) {
+	return (int) $id !== (int) $current_id;
+} ) ), 0, 24 );
+if ( $alternatives ) {
+	_prime_post_caches( $alternatives, true, true );
+}
 $links = [];
 foreach ( $alternatives as $id ) {
 	$other = wc_get_product( $id );

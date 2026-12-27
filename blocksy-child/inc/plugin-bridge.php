@@ -10,18 +10,34 @@ function wajhat_product_is_customizable( $product ) {
 	if ( ! $product instanceof WC_Product ) {
 		return false;
 	}
-	return (bool) apply_filters( 'wajhat_cards_product_is_customizable', false, $product );
+	static $cache = [];
+	$id = $product->get_id();
+	if ( ! array_key_exists( $id, $cache ) ) {
+		$cache[ $id ] = (bool) apply_filters( 'wajhat_cards_product_is_customizable', false, $product );
+	}
+	return $cache[ $id ];
 }
 
 function wajhat_product_paper( $product ) {
 	if ( ! $product instanceof WC_Product ) {
 		return '';
 	}
-	$paper = apply_filters( 'wajhat_cards_product_paper', '', $product );
-	return is_string( $paper ) ? $paper : '';
+	static $cache = [];
+	$id = $product->get_id();
+	if ( ! array_key_exists( $id, $cache ) ) {
+		$paper = apply_filters( 'wajhat_cards_product_paper', '', $product );
+		$cache[ $id ] = is_string( $paper ) ? $paper : '';
+	}
+	return $cache[ $id ];
 }
 
 function wajhat_cards_demo_product() {
-	$product = apply_filters( 'wajhat_cards_demo_product', null );
-	return $product instanceof WC_Product ? $product : null;
+	static $resolved = false;
+	static $product = null;
+	if ( ! $resolved ) {
+		$resolved = true;
+		$found = apply_filters( 'wajhat_cards_demo_product', null );
+		$product = $found instanceof WC_Product ? $found : null;
+	}
+	return $product;
 }

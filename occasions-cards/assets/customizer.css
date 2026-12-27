@@ -1,6 +1,6 @@
 @font-face {
 	font-family: "Wajhat Naskh v1";
-	src: url("../templates/cards/wedding-noor/v1/fonts/NotoNaskhArabic.ttf") format("truetype");
+	src: url("../templates/cards/wedding-noor/v1/fonts/NotoNaskhArabic.woff2") format("woff2"), url("../templates/cards/wedding-noor/v1/fonts/NotoNaskhArabic.ttf") format("truetype");
 	font-weight: 400;
 	font-display: swap;
 }

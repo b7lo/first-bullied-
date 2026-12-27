@@ -1,23 +1,23 @@
 @font-face {
 	font-family: "Wajhat Naskh v1";
-	src: url("../templates/cards/wedding-noor/v1/fonts/NotoNaskhArabic.ttf") format("truetype");
+	src: url("../templates/cards/wedding-noor/v1/fonts/NotoNaskhArabic.woff2") format("woff2"), url("../templates/cards/wedding-noor/v1/fonts/NotoNaskhArabic.ttf") format("truetype");
 	font-weight: 400;
 	font-display: swap;
 }
 @font-face {
 	font-family: "Wajhat Tajawal";
-	src: url("../templates/cards/wedding-noor/v2/fonts/Tajawal-Regular.ttf") format("truetype");
+	src: url("../templates/cards/wedding-noor/v2/fonts/Tajawal-Regular.woff2") format("woff2"), url("../templates/cards/wedding-noor/v2/fonts/Tajawal-Regular.ttf") format("truetype");
 	font-weight: 400;
 	font-display: swap;
 }
 @font-face {
 	font-family: "Wajhat Amiri";
-	src: url("../templates/cards/wedding-noor/v2/fonts/Amiri-Regular.ttf") format("truetype");
+	src: url("../templates/cards/wedding-noor/v2/fonts/Amiri-Regular.woff2") format("woff2"), url("../templates/cards/wedding-noor/v2/fonts/Amiri-Regular.ttf") format("truetype");
 	font-display: swap;
 }
 @font-face {
 	font-family: "Wajhat Ruqaa";
-	src: url("../templates/cards/wedding-noor/v2/fonts/ArefRuqaa-Regular.ttf") format("truetype");
+	src: url("../templates/cards/wedding-noor/v2/fonts/ArefRuqaa-Regular.woff2") format("woff2"), url("../templates/cards/wedding-noor/v2/fonts/ArefRuqaa-Regular.ttf") format("truetype");
 	font-display: swap;
 }
 .wajhat-swatch--pearl { background:#fffdfa; }

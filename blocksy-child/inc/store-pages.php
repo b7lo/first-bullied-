@@ -2,12 +2,17 @@
 defined( 'ABSPATH' ) || exit;
 
 function wajhat_about_url() {
+	static $url = null;
+	if ( null !== $url ) {
+		return $url;
+	}
 	$pages = get_pages( [
 		'number'     => 1,
 		'meta_key'   => '_wp_page_template',
 		'meta_value' => 'page-templates/about-contact.php',
 	] );
-	return $pages ? get_permalink( $pages[0] ) : '';
+	$url = $pages ? get_permalink( $pages[0] ) : '';
+	return $url;
 }
 
 function wajhat_support_email() {
