@@ -77,3 +77,5 @@
 @media (min-width: 768px) {
 	body:not(.wajhat-card-product) .wajhat-customizer:not(.wajhat-customizer--demo) :is(.wajhat-preview-panel, .wajhat-editor) { grid-column: 1; grid-row: auto; position: static; }
 }
+.wajhat-purchase-bar__delivery { flex-basis:100%; color:var(--wajhat-ink, #202e21); font-size:.82rem; }
+.wajhat-date-hint { display:block; color:var(--wajhat-muted, #596253); font-size:.8rem; font-weight:500; }

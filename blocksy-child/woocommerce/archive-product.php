@@ -50,7 +50,7 @@ $scope = $term_link && ! is_wp_error( $term_link ) ? $term_link : $shop;
 		<?php get_template_part( 'template-parts/catalog/active-filters', null, [ 'scope' => $scope ] ); ?>
 		<?php get_template_part( 'template-parts/catalog/matching-occasions' ); ?>
 		<?php if ( woocommerce_product_loop() && have_posts() ) : ?>
-			<div class="wj-grid-options"><p class="wajhat-catalog__count"><?php printf( '%s تصميم', esc_html( number_format_i18n( wc_get_loop_prop( 'total' ) ) ) ); ?></p>
+			<div class="wj-grid-options"><p class="wajhat-catalog__count"><?php echo esc_html( wajhat_design_count_label( wc_get_loop_prop( 'total' ) ) ); ?></p>
 				<div class="wj-density" role="group" aria-label="حجم عرض التصاميم" hidden>
 					<button type="button" aria-pressed="true" data-view="grid">شبكة</button>
 					<button type="button" aria-pressed="false" data-view="large">عرض مكبّر</button>

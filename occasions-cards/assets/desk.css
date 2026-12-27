@@ -1,6 +1,6 @@
 /* Full-screen editor only. Embedded product forms retain their own layout. */
 .wj-proof-button,.wajhat-studio__tabs svg,.wajhat-studio__toolbar h2 small {display:none}
-.wj-workspace .wj-desk {--edge:#e9dfdb;--muted:#786467;--wash:#f8efef;--studio-accent:#681e37}
+.wj-workspace .wj-desk {--edge:#e2ded2;--muted:#596253;--wash:#f3eee2;--studio-accent:#293d34}
 .wj-workspace .wj-desk .wajhat-studio__toolbar {padding:10px 18px;gap:10px;background:#fff;flex-wrap:nowrap;justify-content:start;z-index:2;box-shadow:0 1px 6px #41212b08}
 .wj-desk .wajhat-studio__toolbar h2 {display:flex;align-items:center;gap:12px;font-size:1.04rem;white-space:nowrap}
 .wj-desk .wajhat-studio__toolbar h2 small {display:block;max-width:13vw;overflow:hidden;text-overflow:ellipsis;font-size:.86rem;color:var(--muted);font-weight:500;border-inline-start:1px solid var(--edge);padding-inline-start:12px}
@@ -125,4 +125,17 @@
 @media(max-width:767px) and (max-height:540px) {
  .wj-workspace .wj-desk .wajhat-studio__toolbar {padding:2px 8px}
  .wj-workspace .wj-desk.is-ready .wajhat-studio__layout:not(:has(.is-folded)) .wj-sheet-head {min-height:36px;padding:5px 12px}
+}
+/* Narrow screens, including 768px and short landscape: keep the preview above the controls. */
+@media (max-width:768px) {
+ .wj-workspace.is-short .wj-desk.is-ready .wajhat-studio__layout,
+ .wj-workspace .wj-desk.is-ready .wajhat-studio__layout {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto}
+ .wj-workspace .wj-desk.is-ready .wajhat-studio__stage {grid-area:1/1}
+ .wj-workspace .wj-desk .wj-sheet {grid-area:2/1}
+ .wj-workspace .wj-desk .wj-rail {grid-area:3/1}
+ .wj-desk .wj-rail :is(.wj-nav,.wajhat-studio__tabs) button {min-height:48px}
+}
+@media (max-width:768px) {
+ .wajhat-studio.is-ready .wajhat-studio__layout { grid-template-columns:minmax(0,1fr); }
+ .wajhat-studio :is(.wajhat-studio__stage, .wajhat-studio__panel) { grid-column:1; grid-row:auto; }
 }

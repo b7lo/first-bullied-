@@ -124,3 +124,8 @@
 	.wajhat-commerce--checkout #main :is(.ct-order-review, #order_review_heading) { margin-block-start: 1rem; }
 	.wajhat-commerce--checkout #main .wc-block-checkout__actions_row { flex-wrap: wrap; gap: .85rem; }
 }
+.wajhat-commerce #main .wajhat-cart-details { display:grid; gap:.28rem; margin:.35rem 0 0; }
+.wajhat-commerce #main .wajhat-cart-details > div { display:grid; grid-template-columns:minmax(5.5rem, 8rem) minmax(0,1fr); gap:.45rem; font-size:.92rem; line-height:1.55; color:var(--wajhat-ink); }
+.wajhat-commerce #main .wajhat-cart-details dt { color:var(--wajhat-muted); font-weight:700; }
+.wajhat-commerce #main .wajhat-cart-details dd { margin:0; }
+.wajhat-commerce #main .variation dt:empty, .wajhat-commerce #main .wc-block-components-product-details__name:empty { display:none; }

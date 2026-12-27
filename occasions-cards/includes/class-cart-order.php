@@ -12,6 +12,9 @@ final class Cart_Order {
 		add_filter( 'woocommerce_add_cart_item_data', [ self::class, 'add_data' ], 10, 2 );
 		add_filter( 'woocommerce_is_sold_individually', [ self::class, 'one_per_line' ], 10, 2 );
 		add_filter( 'woocommerce_get_item_data', [ self::class, 'display' ], 10, 2 );
+		add_filter( 'woocommerce_cart_item_name', [ self::class, 'item_name' ], 10, 2 );
+		add_filter( 'woocommerce_order_item_name', [ self::class, 'order_item_name' ], 10, 2 );
+		add_filter( 'wc_add_to_cart_message_html', [ self::class, 'added_message' ], 10, 2 );
 		add_action( 'woocommerce_checkout_create_order_line_item', [ self::class, 'save_order_item' ], 10, 3 );
 		add_action( 'woocommerce_after_checkout_validation', [ self::class, 'block_checkout' ], 10, 2 );
 		add_action( 'woocommerce_store_api_checkout_order_processed', [ self::class, 'block_store_api_checkout' ] );
@@ -85,21 +88,87 @@ final class Cart_Order {
 		return $data;
 	}
 
+
+	/**
+	 * Name of the design actually chosen in the editor. A stationery background picked
+	 * in the design library is the design the customer sees, so the cart shows its name.
+	 */
+	public static function chosen_design_name( $card, $fallback ) {
+		$paper = is_array( $card ) ? ( $card['fields']['paper'] ?? '' ) : '';
+		$stationery = Design::stationery();
+		if ( is_string( $paper ) && isset( $stationery[ $paper ] ) ) {
+			return $stationery[ $paper ][0];
+		}
+		return $fallback;
+	}
+
+	public static function item_name( $name, $cart_item ) {
+		if ( empty( $cart_item[ self::META ] ) ) {
+			return $name;
+		}
+		$product = $cart_item['data'] ?? null;
+		$chosen = self::chosen_design_name( $cart_item[ self::META ], $product instanceof \WC_Product ? $product->get_name() : '' );
+		if ( '' === $chosen || ! $product instanceof \WC_Product || $chosen === $product->get_name() ) {
+			return $name;
+		}
+		$replaced = str_replace( esc_html( $product->get_name() ), esc_html( $chosen ), $name );
+		return $replaced !== $name ? $replaced : esc_html( $chosen );
+	}
+
+	public static function order_item_name( $name, $item ) {
+		if ( ! is_object( $item ) || ! method_exists( $item, 'get_meta' ) ) {
+			return $name;
+		}
+		$card = $item->get_meta( self::META );
+		if ( ! $card ) {
+			return $name;
+		}
+		$chosen = self::chosen_design_name( $card, $item->get_name() );
+		return $chosen && $chosen !== $item->get_name() ? str_replace( esc_html( $item->get_name() ), esc_html( $chosen ), $name ) : $name;
+	}
+
+	public static function added_message( $message, $products ) {
+		$ids = array_map( 'intval', array_keys( (array) $products ) );
+		$custom = false;
+		foreach ( $ids as $id ) {
+			if ( Design::matches( wc_get_product( $id ) ) ) {
+				$custom = true;
+			}
+		}
+		if ( ! $custom || ! function_exists( 'wc_get_cart_url' ) ) {
+			return $message;
+		}
+		$links = '<a href="' . esc_url( wc_get_cart_url() ) . '" class="button wc-forward">عرض السلة</a>';
+		if ( function_exists( 'wc_get_checkout_url' ) ) {
+			$links .= ' <a href="' . esc_url( wc_get_checkout_url() ) . '" class="button wc-forward">إتمام الطلب</a>';
+		}
+		return '<strong>تمت إضافة بطاقتك المخصصة إلى السلة.</strong> ' . $links;
+	}
+
 	public static function display( $item_data, $cart_item ) {
 		$fields = $cart_item[ self::META ]['fields'] ?? [];
 		$version = (int) ( $cart_item[ self::META ]['design_version'] ?? 1 );
+		$rows = [];
 		foreach ( Card_Fields::schema( $version ) as $key => $field ) {
 			if ( isset( $fields[ $key ] ) && '' !== $fields[ $key ] ) {
-				$item_data[] = [ 'key' => $field['label'], 'value' => $fields[ $key ] ];
+				$rows[] = [ $field['label'], $fields[ $key ] ];
 			}
 		}
 		if ( 2 === $version ) {
 			foreach ( Design::choices() as $key => $choice ) {
 				$value = $choice['options'][ $fields[ $key ] ?? '' ] ?? '';
 				if ( $value ) {
-					$item_data[] = [ 'key' => $choice['label'], 'value' => $value ];
+					$rows[] = [ $choice['label'], $value ];
 				}
 			}
+		}
+		if ( $rows ) {
+			$html = '<dl class="wajhat-cart-details">';
+			foreach ( $rows as [ $label, $value ] ) {
+				$html .= '<div><dt>' . esc_html( $label ) . '</dt><dd>' . esc_html( wp_strip_all_tags( (string) $value ) ) . '</dd></div>';
+			}
+			$html .= '</dl>';
+			$item_data[] = [ 'key' => '', 'value' => $html, 'display' => $html ];
 		}
 		return $item_data;
 	}

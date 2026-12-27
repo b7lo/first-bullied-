@@ -147,3 +147,9 @@
  .wajhat-design-card__image img { transition:transform .25s; }
  .wajhat-design-card__image:hover img { transform:scale(1.035); }
 }
+.wajhat-catalog__search { position: relative; }
+.wajhat-filter-group { margin-block: .35rem .55rem; }
+.wajhat-filter-group__title { margin: .4rem 0 .15rem; font-weight: 700; color: var(--wajhat-ink); }
+.wajhat-filter-group__children { margin-inline-start: 1rem; padding-inline-start: .65rem; border-inline-start: 2px solid var(--wajhat-border); }
+.wajhat-favorites > .wajhat-button, .wajhat-favorites > [data-favorites-status] { display: block; width: max-content; max-width: 100%; margin-inline: auto; text-align: center; }
+.wajhat-favorites .wajhat-catalog__header { text-align: center; }

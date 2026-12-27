@@ -5,4 +5,5 @@
 	<div class="wajhat-hero__actions">
 		<a class="wajhat-button" href="<?php echo esc_url( wajhat_catalog_url() ); ?>">تصفّح التصاميم</a>
 	</div>
+	<p class="wajhat-hero__delivery">تحميل رقمي فوري بصيغة PNG و PDF بعد الدفع</p>
 </div>

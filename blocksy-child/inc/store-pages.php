@@ -107,3 +107,55 @@ function wajhat_policy_sections( $content ) {
 	}, $content );
 	return [ $content, $headings ];
 }
+
+/**
+ * Policy links for the footer. Each link is included only when its page exists and is published.
+ */
+function wajhat_policy_links() {
+	$links = [];
+	$privacy = function_exists( 'get_privacy_policy_url' ) ? get_privacy_policy_url() : '';
+	if ( $privacy ) {
+		$links[] = [ 'label' => 'الخصوصية والشروط', 'url' => $privacy ];
+	}
+	$terms_id = function_exists( 'wc_terms_and_conditions_page_id' ) ? (int) wc_terms_and_conditions_page_id() : 0;
+	if ( $terms_id > 0 && 'publish' === get_post_status( $terms_id ) ) {
+		$url = get_permalink( $terms_id );
+		if ( $url && $url !== $privacy ) {
+			$links[] = [ 'label' => 'الشروط والأحكام', 'url' => $url ];
+		}
+	}
+	$refund_id = (int) get_option( 'woocommerce_refund_returns_page_id' );
+	if ( $refund_id > 0 && 'publish' === get_post_status( $refund_id ) ) {
+		$url = get_permalink( $refund_id );
+		if ( $url ) {
+			$links[] = [ 'label' => 'الاسترجاع والاستبدال', 'url' => $url ];
+		}
+	}
+	$about = wajhat_about_url();
+	if ( $about ) {
+		$links[] = [ 'label' => 'تواصل معنا', 'url' => $about ];
+	}
+	return $links;
+}
+
+/**
+ * Arabic count grammar for designs: 1 تصميم واحد، 2 تصميمان، 3–10 تصاميم، 11+ تصميمًا.
+ */
+function wajhat_design_count_label( $count ) {
+	$count = max( 0, (int) $count );
+	$number = number_format_i18n( $count );
+	if ( 0 === $count ) {
+		return 'لا توجد تصاميم';
+	}
+	if ( 1 === $count ) {
+		return 'تصميم واحد';
+	}
+	if ( 2 === $count ) {
+		return 'تصميمان';
+	}
+	$mod = $count % 100;
+	if ( $mod >= 3 && $mod <= 10 ) {
+		return $number . ' تصاميم';
+	}
+	return $number . ' تصميمًا';
+}

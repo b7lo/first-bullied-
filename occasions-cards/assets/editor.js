@@ -90,6 +90,7 @@
 
 		function render() {
 			const generation = ++revision;
+			if (!stage.dataset.drawn) stage.parentElement.classList.add('is-loading');
 			cancelAnimationFrame(frame);
 			frame = requestAnimationFrame(async () => {
 				const values = gather();
@@ -97,6 +98,8 @@
 					const artwork = await ((window.WajhatCards && window.WajhatCards.render) || window.wajhatRenderCard)({ ...values, _template: blueprint }, { preview: true });
 					if (generation !== revision) return;
 					stage.getContext('2d').drawImage(artwork, 0, 0);
+					stage.dataset.drawn = 'true';
+					stage.parentElement.classList.remove('is-loading');
 					thumbnail.getContext('2d').drawImage(artwork, 0, 0, thumbnail.width, thumbnail.height);
 					stage.setAttribute('aria-label', artworkLabel(values));
 					layout.position(artwork.regions);
@@ -107,6 +110,7 @@
 					renderError.hidden = true;
 				} catch (error) {
 					if (generation !== revision) return;
+					stage.parentElement.classList.remove('is-loading');
 					warning.hidden = true;
 					renderError.textContent = error.message === 'Empty caption' ? 'اكتب نصًا حرًا دون أقواس زاوية أو احذف طبقته.' : error instanceof RangeError ? 'النص أطول من المساحة المتاحة. اختصره لتحديث المعاينة.' : 'تعذّر تحديث المعاينة. حاول مرة ثانية.';
 					renderError.hidden = false;
@@ -219,8 +223,13 @@
 			store();
 		});
 		studio.addEventListener('change', (event) => {
-			if (controls.includes(event.target)) record();
+			if (!controls.includes(event.target)) return;
+			record();
+			// Radios and selects (paper, palette, font, frame) must repaint the main canvas
+			// even when the browser only reports the change event.
+			render();
 		});
+		studio.addEventListener('wajhat:paper-change', () => render());
 		for (const [button, step] of [[undo, -1], [redo, 1]]) {
 			button.addEventListener('click', () => {
 				record();

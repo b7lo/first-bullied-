@@ -27,8 +27,13 @@
 			store();
 		});
 		studio.addEventListener('change', (event) => {
-			if (controls.includes(event.target)) record();
+			if (!controls.includes(event.target)) return;
+			record();
+			// Radios and selects (paper, palette, font, frame) must repaint the main canvas
+			// even when the browser only reports the change event.
+			render();
 		});
+		studio.addEventListener('wajhat:paper-change', () => render());
 		for (const [button, step] of [[undo, -1], [redo, 1]]) {
 			button.addEventListener('click', () => {
 				record();

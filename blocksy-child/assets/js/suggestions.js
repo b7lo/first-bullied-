@@ -30,7 +30,7 @@
 		}).catch(() => { loading = null; });
 		return loading;
 	}
-	for (const form of document.querySelectorAll('.wajhat-header-search')) {
+	for (const form of document.querySelectorAll('.wajhat-header-search, .wajhat-catalog__search')) {
 		const input = form.querySelector('input[type=search]');
 		const panel = document.createElement('div');
 		panel.className = 'wajhat-suggestions';
@@ -44,7 +44,12 @@
 			for (const image of panel.querySelectorAll('img[data-src]')) image.src = image.dataset.src;
 			panel.hidden = !matches.length;
 		}
-		input.addEventListener('input', update);
+		let debounce;
+		input.addEventListener('input', () => {
+			clearTimeout(debounce);
+			products().then(() => { if (document.activeElement === input) update(); });
+			debounce = setTimeout(update, 120);
+		});
 		input.addEventListener('focus', () => {
 			update();
 			products().then(() => { if (document.activeElement === input) update(); });

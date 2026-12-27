@@ -8,6 +8,9 @@ foreach ( Card_Fields::schema( $version ?? 1 ) as $key => $field ) :
 	?>
 	<label>
 		<span><?php echo esc_html( $field['label'] ); ?></span>
+		<?php if ( 'date' === $field['type'] && empty( $demo ) ) : ?>
+			<small class="wajhat-date-hint">اليوم / الشهر / السنة — مثال: ١٢ / ٠٣ / ٢٠٢٧</small>
+		<?php endif; ?>
 		<?php if ( 'textarea' === $field['type'] ) : ?>
 			<textarea name="wajhat_card[<?php echo esc_attr( $key ); ?>]" data-card-field="<?php echo esc_attr( $key ); ?>" maxlength="<?php echo esc_attr( $field['limit'] ); ?>" rows="3" placeholder="<?php echo esc_attr( $field['example'] ); ?>"><?php echo esc_textarea( $value ); ?></textarea>
 		<?php else : ?>

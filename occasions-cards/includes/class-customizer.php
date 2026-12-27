@@ -64,6 +64,7 @@ final class Customizer {
 			require dirname( __DIR__ ) . '/templates/customize.php';
 			echo '<div class="wajhat-purchase-bar" dir="rtl">';
 			echo '<span class="wajhat-purchase-bar__price">' . wp_kses_post( $product->get_price_html() ) . '</span>';
+			echo '<small class="wajhat-purchase-bar__delivery">تحميل رقمي فوري بصيغة PNG و PDF بعد الدفع</small>';
 		}
 	}
 

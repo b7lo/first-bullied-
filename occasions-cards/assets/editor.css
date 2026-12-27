@@ -169,3 +169,22 @@
 	.wajhat-studio.is-advanced .wajhat-studio__stage-footer { display: grid; grid-template-columns: 1fr auto; font-size: .79rem; }
 	.wajhat-studio.is-advanced :is(input,select,textarea) { scroll-margin-block: 45dvh 6rem; }
 }
+.wajhat-studio__art.is-loading::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: 2.2rem;
+	height: 2.2rem;
+	border-radius: 50%;
+	border: 3px solid #e2ded2;
+	border-top-color: var(--studio-accent);
+	animation: wajhat-studio-spin .8s linear infinite;
+	pointer-events: none;
+}
+@keyframes wajhat-studio-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .wajhat-studio__art.is-loading::after { animation: none; } }
+@media (max-width: 768px) {
+	.wajhat-studio.is-ready .wajhat-studio__layout { grid-template-columns: minmax(0,1fr); }
+	.wajhat-studio :is(.wajhat-studio__stage, .wajhat-studio__panel) { grid-column: 1; grid-row: auto; }
+}

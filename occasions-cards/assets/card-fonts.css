@@ -63,3 +63,6 @@
 .wajhat-studio-choice__options input { accent-color: var(--wajhat-accent, #702f43); }
 .wajhat-studio-choice__options label:has(input:checked) { border-color: var(--wajhat-accent, #702f43); background: #faedef; }
 .wajhat-studio-choice__options span { display: inline-flex; align-items: center; gap: .3rem; }
+.wj-alternatives a { align-items:center; }
+.wj-alternatives__thumb { width:3rem; height:4.2rem; object-fit:cover; border-radius:6px; background:#f3eee2; flex:none; }
+.wj-alternatives__name { flex:1; text-align:start; }

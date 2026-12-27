@@ -60,3 +60,7 @@
  .wajhat-occasion__image { transition:transform .18s ease; }
  .wajhat-occasion-card__cover:hover .wajhat-occasion__image { transform:translateY(-3px); }
 }
+.wajhat-hero__delivery { margin: .7rem 0 0; color: var(--wajhat-ink); font-size: .92rem; }
+.wajhat-sample small { color: var(--wajhat-ink); }
+.wajhat-faq summary::marker, .wajhat-faq summary::-webkit-details-marker { color: var(--wajhat-accent); }
+@media (min-width: 1400px) { :root { --wajhat-width: 86rem; } }

@@ -11,10 +11,7 @@
 		const field = key => studio.querySelector('[data-card-field="' + key + '"]');
 		let current = null;
 
-		async function thumbnails() {
-			for (const item of items) {
-				if (gallery.hidden) return;
-				if (item.hidden || item.dataset.state) continue;
+		async function paint(item) {
 				item.dataset.state = 'loading';
 				const input = item.querySelector('input');
 				const canvas = item.querySelector('canvas');
@@ -24,14 +21,20 @@
 					}, {preview:true});
 					canvas.getContext('2d').drawImage(art, 0, 0, canvas.width, canvas.height);
 					item.dataset.state = 'ready';
+					canvas.dataset.ready = 'true';
 					input.disabled = false;
 					canvas.hidden = false;
 				} catch {
 					delete item.dataset.state;
-					canvas.hidden = true;
 					item.title = 'تعذّرت المعاينة، أعد فتح التصاميم للمحاولة';
 				}
-			}
+		}
+		async function thumbnails() {
+			const queue = items.filter(item => !item.hidden && !item.dataset.state);
+			const worker = async () => {
+				while (queue.length && !gallery.hidden) await paint(queue.shift());
+			};
+			await Promise.all([worker(), worker(), worker()]);
 		}
 		function sync() {
 			current = gallery.querySelector('input:checked')?.closest('label');
@@ -45,6 +48,7 @@
 			for (const key of Object.keys(defaults)) field(key).placeholder = suggestion[key] || defaults[key];
 		}
 		// Update untouched examples before the editor records this single change.
+		gallery.addEventListener('change', () => studio.dispatchEvent(new Event('wajhat:paper-change')));
 		gallery.addEventListener('input', event => {
 			const next = event.target.closest('label');
 			for (const key of ['title','message']) {

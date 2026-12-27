@@ -26,8 +26,18 @@ function wajhat_catalog_selected( $key ) {
 	}, array_slice( $values, 0, 20 ) ) ) );
 }
 
+function wajhat_catalog_has_reviews() {
+	static $has = null;
+	if ( null !== $has ) {
+		return $has;
+	}
+	global $wpdb;
+	$has = (bool) $wpdb->get_var( "SELECT 1 FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_wc_review_count' WHERE p.post_type = 'product' AND p.post_status = 'publish' AND CAST(m.meta_value AS UNSIGNED) > 0 LIMIT 1" );
+	return $has;
+}
+
 function wajhat_catalog_sort_options() {
-	return [
+	$options = [
 		'menu_order' => 'الترتيب الافتراضي',
 		'date'       => 'الأحدث',
 		'popularity' => 'الأكثر طلبًا',
@@ -35,6 +45,10 @@ function wajhat_catalog_sort_options() {
 		'price'      => 'السعر من الأقل',
 		'price-desc' => 'السعر من الأعلى',
 	];
+	if ( ! wajhat_catalog_has_reviews() ) {
+		unset( $options['rating'] );
+	}
+	return $options;
 }
 
 add_action( 'woocommerce_product_query', function ( $query ) {

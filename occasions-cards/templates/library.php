@@ -28,7 +28,13 @@ $groups = [ 'all' => 'الكل', 'wedding-noor' => 'زواج', 'graduation' => '
 				?>
 				<label data-paper-group="<?php echo esc_attr( $group ); ?>" data-paper-name="<?php echo esc_attr( $name ); ?>" data-sample="<?php echo esc_attr( wp_json_encode( $example ) ); ?>">
 					<input type="radio" name="wajhat_card[paper]" value="<?php echo esc_attr( $paper ); ?>" <?php checked( $paper, $default_paper ); ?>>
-					<canvas width="300" height="420" aria-hidden="true"></canvas>
+					<?php $cover = 'assets/covers/' . $paper . '.webp'; ?>
+					<span class="wj-gallery__thumb">
+						<?php if ( is_readable( dirname( __DIR__ ) . '/' . $cover ) ) : ?>
+							<img src="<?php echo esc_url( Design::asset_url( $cover ) ); ?>" alt="" width="300" height="420" loading="lazy" decoding="async">
+						<?php endif; ?>
+						<canvas width="300" height="420" aria-hidden="true"></canvas>
+					</span>
 					<span><?php echo esc_html( $name ); ?></span>
 				</label>
 			<?php endforeach; ?>
